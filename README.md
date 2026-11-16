@@ -15,7 +15,25 @@ This branch is a standalone Lean `v4.27.0` environment. Run Lean from the reposi
 - The SATP policy checkpoint and its inference code (`infer.py` — model, greedy decode, tactic-string rendering) are downloaded at the pinned revision `8ed997e1` of [`ChristianZ97/satp-policy-v4.27`](https://huggingface.co/ChristianZ97/satp-policy-v4.27); `python/src/leansatp_runtime/hf_pin.py` is the single pin, and this repo hosts no second copy of the inference code.
 - Evaluation is defined by `reproduce.py` in the pinned policy repo against [`ChristianZ97/minif2f-satp-v4.27`](https://huggingface.co/datasets/ChristianZ97/minif2f-satp-v4.27) `94424f13`; detailed numbers and their caveats live on the model card. A proof counts only with zero `sorry` and a clean `#print axioms` audit (no `sorryAx`).
 
-Machine-checked proofs from the full draft → sketch → prove pipeline (MiniF2F, ProofNet#, PutnamBench) are published in [`ChristianZ97/LeanSATP-Eval`](https://github.com/ChristianZ97/LeanSATP-Eval); every proof there compiles standalone on stock Mathlib.
+## Thesis Chapter 2
+
+[`thesis_ch2/`](thesis_ch2/README.md) is a faithful formalization of Chapter 2 of the SATP thesis (Section 2 of
+the journal version) in Lean 4 on stock Mathlib: zero `sorry`, axioms within the allowlist below. It is not a DSP+
+run. The proofs were written by Claude Opus 5.5 agents with Lean in the loop. Afterwards they were
+broken down into 137 single-step leaf lemmas to show which steps `satp` can close:
+
+| Leaves | satp policy infer | satp + generative rule | bfsaesop | Opus 5.5 |
+|---|---|---|---|---|
+| 137 | 73 | 5 | 37 | 22 |
+
+A second version, [`thesis_ch2/dsp/`](thesis_ch2/dsp/README.md), follows the thesis text instead
+(Draft–Sketch–Prove). Every step of the informal proofs of Section 2.2 is one `have` in a sketch
+written without access to the proofs above. Each gap goes to `satp`, the generative rule,
+`bfsaesop` and, as a fallback, Opus 5.5, in that order:
+
+| Gaps | satp | satp + generative rule | bfsaesop | Opus 5.5 |
+|---|---|---|---|---|
+| 62 | 17 | 0 | 16 | 29 |
 
 ## Setup
 
